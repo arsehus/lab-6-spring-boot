@@ -1,29 +1,55 @@
-# Event Registration API (Spring Boot)
+# Event Registration API (Lab 7)
 
-First Spring Boot backend for the Event Registration scenario. It returns JSON
-from simple GET endpoints. Data is stored in memory (no database, no frontend).
-
-## Requirements
-- JDK 17 or later
-- Gradle wrapper is included (`gradlew` / `gradlew.bat`), no separate Gradle install needed
+Spring Boot REST API for events. It supports create, read, update, delete and search.
+Data is stored in memory (an `ArrayList`), so all changes disappear when the app restarts.
 
 ## How to run
-- In IntelliJ IDEA: open the project and run `EventRegistrationApplication.main()`.
-- From terminal: `./gradlew bootRun` (Windows: `gradlew.bat bootRun`)
 
-The server starts on http://localhost:8080.
+1. Open the project in IntelliJ IDEA (JDK 17 or newer).
+2. Run `EventRegistrationApplication`, or in a terminal:
+   - Windows: `gradlew.bat bootRun`
+   - Linux / macOS: `./gradlew bootRun`
+3. The API is available at `http://localhost:8080`.
+
+## Project structure
+
+- `model/EventInfo` - event data: `id`, `title`, `location` (a class with setters now, it was a record in Lab 6)
+- `service/EventService` - holds the in-memory list and all operations on it
+- `controller/RegistrationController` - handles HTTP requests and calls the service
 
 ## Endpoints
-| Endpoint | Response |
-|---|---|
-| `GET /api/hello` | JSON welcome message from `EventService` |
-| `GET /api/events` | JSON array with 3 events |
-| `GET /api/info` | application name, course and semester from `application.properties` |
-| `GET /api/events/{id}` | (bonus) one event, or 404 with an error message if the id does not exist |
 
-## Structure (package `kz.iitu.registration`)
-- **EventRegistrationApplication** - main class, starts Spring Boot.
-- **controller/RegistrationController** - `@RestController` with base path `/api`. Receives HTTP requests and returns JSON. `EventService` is injected through the constructor.
-- **service/EventService** - `@Service` with the welcome message and the in-memory list of events.
-- **model/EventInfo** - record with `id`, `title`, `location`.
-- **application.properties** - settings `app.course` and `app.semester`, read in the controller with `@Value`.
+| Request | Description | Status codes |
+| --- | --- | --- |
+| `GET /api/hello` | Welcome message (from Lab 6) | 200 |
+| `GET /api/info` | Application name, course, semester from `application.properties` (from Lab 6) | 200 |
+| `GET /api/events` | All events. Optional `?title=` filter (ignores case) | 200 |
+| `GET /api/events/{id}` | One event by ID | 200, 404 |
+| `POST /api/events` | Create an event, the server assigns the ID | 201, 400 |
+| `PUT /api/events/{id}` | Replace title and location of an event | 200, 400, 404 |
+| `DELETE /api/events/{id}` | Delete an event | 204, 404 |
+
+Optional: `GET /api/events?title=quiz&location=203` uses both filters together.
+
+Rules:
+- The ID is always assigned by the server and is never reused during one run.
+- `title` and `location` must not be missing or blank, otherwise the response is `400` and nothing changes.
+
+## Example JSON body (POST and PUT)
+
+```json
+{
+  "title": "Web Design Workshop",
+  "location": "Room 101"
+}
+```
+
+## Sample data at start
+
+| id | title | location |
+| --- | --- | --- |
+| 1 | Web Design Workshop | Room 101 |
+| 2 | JavaScript Quiz | Room 203 |
+| 3 | IT Career Talk | Main Hall |
+
+Ready-made requests for IntelliJ HTTP Client are in `requests.http`.
